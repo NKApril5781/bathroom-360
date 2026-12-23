@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ทัวร์ห้องน้ำ 360° — เปลี่ยนลายกระเบื้อง</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.7/pannellum.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.7/pannellum.js"></script>
+  <style>
+    body, html { margin: 0; height: 100%; overflow: hidden; font-family: sans-serif; }
+    #panorama { width: 100vw; height: 100vh; }
+
+    /* แถบปุ่มเลือกกระเบื้องด้านล่าง */
+    .tile-switcher {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      padding: 8px 12px;
+      border-radius: 999px;
+      z-index: 100;
+    }
+    .tile-btn {
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.9);
+      color: #222;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tile-btn.active {
+      background: #ffffff;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div id="panorama"></div>
+
+  <!-- ปุ่มสลับลายกระเบื้อง -->
+  <div class="tile-switcher">
+    <button class="tile-btn active" onclick="changeTile('gray', this)">🪨 กระเบื้องเทา</button>
+    <button class="tile-btn" onclick="changeTile('white', this)">🤍 หินอ่อนขาว</button>
+    <button class="tile-btn" onclick="changeTile('wood', this)">🪵 ลายไม้</button>
+  </div>
+
+  <script>
+    const viewer = pannellum.viewer('panorama', {
+      default: {
+        firstScene: 'gray',
+        autoLoad: true,
+        hotSpotDebug: false
+      },
+      scenes: {
+        gray: {
+          type: 'equirectangular',
+          panorama: 'https://raw.githubusercontent.com/NKApril5781/bathroom-360/refs/heads/main/bathroom-360.jpeg'
+        },
+        white: {
+          type: 'equirectangular',
+          panorama: 'https://raw.githubusercontent.com/NKApril5781/bathroom-360/refs/heads/main/bathroom-white.jpg' // เปลี่ยนเป็นชื่อไฟล์กระเบื้องขาว
+        },
+        wood: {
+          type: 'equirectangular',
+          panorama: 'https://raw.githubusercontent.com/NKApril5781/bathroom-360/refs/heads/main/bathroom-wood.jpg' // เปลี่ยนเป็นชื่อไฟล์ลายไม้
+        }
+      }
+    });
+
+    // ฟังก์ชันสลับกระเบื้องโดยคงมุมกล้องเดิมไว้
+    function changeTile(sceneId, btn) {
+      if (viewer.getScene() === sceneId) return;
+
+      const currentPitch = viewer.getPitch();
+      const currentYaw = viewer.getYaw();
+      const currentHfov = viewer.getHfov();
+
+      viewer.loadScene(sceneId, currentPitch, currentYaw, currentHfov);
+
+      // อัปเดตสถานะปุ่มที่เลือกอยู่
+      document.querySelectorAll('.tile-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
